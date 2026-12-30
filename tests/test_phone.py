@@ -29,7 +29,8 @@ def telegram(lab):
     """Messages go to a stand-in for `hermes send` that writes down where to and what."""
     out = lab.root / "telegram"
     out.mkdir()
-    sink(lab, f"import sys,time\nopen({str(out)!r} + f'/{{time.time_ns()}}','w').write(sys.argv[2] + '\\n' + open(sys.argv[1]).read())")
+    sink(lab, f"import os,sys,time\nname = str(time.time_ns())\nhalf = {str(lab.root)!r} + '/half-' + name\n"
+              f"with open(half,'w') as f: f.write(sys.argv[2] + '\\n' + open(sys.argv[1]).read())\nos.replace(half, {str(out)!r} + '/' + name)")      # no test may see half a message
     p = lab.paths["home"] / "projects.yaml"
     p.write_text(p.read_text().replace("'{file}']", f"'{{file}}', '{{to}}']\ntelegram: {{user: '{OWNER}', chat: '{CHAT}', topic: '137'}}").replace("logins: {}", "logins: {}, topic: '8'"))
     return lambda: [tuple(f.read_text().split("\n", 1)) for f in sorted(out.iterdir())]
