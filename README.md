@@ -105,8 +105,8 @@ meta-loop is **early**. Please know this before you trust it with something that
 
 - By the end of December 2026 it had done eight real runs, all on its author's own projects. The newest parts have only been tested with
   stand-ins for the AIs.
-- Nobody has shown yet that several AIs planning together beat one strong agent on ordinary code changes. Measuring that is
-  [first on the roadmap](ROADMAP.md).
+- In [one test on one small, clear job](docs/comparison.md), plain Claude Code did as well as meta-loop in a quarter of the time. Whether several
+  AIs planning together beat one strong agent on larger or vaguer work is still open, and [first on the roadmap](ROADMAP.md).
 - It is developed on macOS. The tests and the dry run also pass on Linux, but restarting by itself after a reboot and
   reading Word files are macOS only for now.
 - It is **not a sandbox**. Code that an AI wrote runs under your own user account. Read [Security](SECURITY.md) first.
