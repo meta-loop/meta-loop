@@ -1,0 +1,44 @@
+# Machine-wide admission control. Copy to ~/.harness/ and edit.
+# Every number is a starting value (Proposed). Measure your own CLIs with
+# Activity Monitor on Day 1 and correct ram_gb before you raise any cap.
+schema: 2
+
+machine:
+  ram_gb: 32
+  keep_free_gb: 8            # macOS, Docker, browser, editor, Hermes gateway
+  max_workers: 8             # writers + readers over all projects
+  max_pressure: 1            # macOS memory pressure: 1 normal, 2 warning, 4 critical
+  grant_seconds: 900         # a grant dies with its holder after this long
+  active_minutes: 30         # a project that asked this recently keeps its guarantee
+  yield_seconds: 120         # borrowed slots wait this long for a refused higher priority
+
+# What one admission costs. workers: 1 counts against max_workers.
+classes:
+  writer: {ram_gb: 1.5, workers: 1, max: 6}
+  reader: {ram_gb: 1.0, workers: 1, max: 4}
+  build:  {ram_gb: 6.0, workers: 0, max: 1, excludes: [mlx]}     # landing gates and full builds
+  mlx:    {ram_gb: 14.0, workers: 0, max: 1, excludes: [build]}  # one loaded local model
+
+# min_workers is guaranteed to an active project. Anything above it is borrowed.
+# The guarantees must add up to max_workers or less.
+projects:
+  my-app: {priority: 2, min_workers: 1, max_workers: 2}
+  harness-optimizer: {priority: 0, min_workers: 1, max_workers: 1}
+
+# Your plan's real limits belong here. The harness also learns from 429s.
+# reserve_share is kept for the highest-priority project.
+providers:
+  claude:      {max_concurrent: 3, window_minutes: 300, max_requests: 60, max_tokens: 20000000, reserve_share: 0.2}
+  codex:       {max_concurrent: 3, window_minutes: 300, max_requests: 60, max_tokens: 20000000, reserve_share: 0.2}
+  antigravity: {max_concurrent: 2, window_minutes: 300, max_requests: 40, max_tokens: 10000000, reserve_share: 0.1}
+  grok:        {max_concurrent: 2, window_minutes: 300, max_requests: 40, max_tokens: 10000000, reserve_share: 0.1}
+  mlx:         {max_concurrent: 1, window_minutes: 60, max_requests: 100000, max_tokens: 1000000000}
+
+# When a project may run more writers, and when it loses them.
+swarm:
+  window: 20                 # landings looked at
+  min_landings: 10           # evidence needed before the first promotion
+  cooldown_landings: 5       # landings between two changes
+  max_writers: 6
+  promote: {conflict: 0.10, reject: 0.20, wait: 0.5}   # all at or below
+  demote:  {conflict: 0.25, reject: 0.40, wait: 1.5}   # any above

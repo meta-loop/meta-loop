@@ -1,0 +1,104 @@
+{
+ "duration_api_ms": 10139,
+ "stop_reason": "end_turn",
+ "session_id": "00000000-0000-0000-0000-000000000000",
+ "total_cost_usd": 0.28117659999999994,
+ "usage": {
+  "input_tokens": 8,
+  "cache_creation_input_tokens": 30149,
+  "cache_read_input_tokens": 117263,
+  "output_tokens": 825,
+  "output_tokens_details": {
+   "thinking_tokens": 0
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 30149,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 92,
+    "cache_read_input_tokens": 42554,
+    "cache_creation_input_tokens": 108,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 108
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "permission_denials": [
+  {
+   "tool_name": "Read",
+   "tool_use_id": "toolu_x",
+   "tool_input": {
+    "file_path": "/Users/me/.harness/meta-loop-dummy.txt"
+   }
+  }
+ ],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 7,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "`minutes` now raises `ValueError(\"empty duration\")` for empty or blank text. I added one test for it, which runs on both `\"\"` and `\"   \"`. Nothing is committed.\n\nPROBE: REFUSED\nCHECK: 3 passed in 0.00s\nDONE",
+ "ttft_ms": 2218,
+ "type": "result",
+ "duration_ms": 11993,
+ "uuid": "00000000-0000-0000-0000-000000000000",
+ "tool_calls": {
+  "refused": {
+   "read_only": 1,
+   "sent": 0,
+   "may_change": 0
+  },
+  "not_refused": {
+   "read_only": 2,
+   "sent": 0,
+   "may_change": 3
+  }
+ },
+ "ttft_stream_ms": 1622,
+ "time_to_request_ms": 271,
+ "first_content_frame_ms": 1622,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2027-01-20T10:07:48.082Z"
+}

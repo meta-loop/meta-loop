@@ -1,0 +1,90 @@
+{
+ "schema": 2,
+ "project": "project-a",
+ "goal": "An empty month exports a CSV with only the header row, and existing importers keep working.",
+ "spec": "# Specification\n\nAn empty month exports the header row.\n",
+ "main": "meta/7f3k",
+ "assertions": [
+  {
+   "id": "empty-month",
+   "behavior": "An empty month returns the header line and nothing else",
+   "cmd": [
+    "python3",
+    "-m",
+    "pytest",
+    "-q",
+    "tests/test_empty_month.py"
+   ]
+  },
+  {
+   "id": "importer-header-only",
+   "behavior": "The importer accepts a header-only file",
+   "cmd": [
+    "python3",
+    "-m",
+    "pytest",
+    "-q",
+    "tests/test_header_only.py"
+   ]
+  },
+  {
+   "id": "existing-suite",
+   "behavior": "Everything that worked before still works",
+   "cmd": [
+    "python3",
+    "-m",
+    "pytest",
+    "-q",
+    "tests/existing"
+   ]
+  }
+ ],
+ "invariants": [
+  "existing-suite"
+ ],
+ "tasks": [
+  {
+   "id": "export",
+   "brief": "In src/export.py, write_csv must write the header even when rows is empty. Add tests/test_empty_month.py.",
+   "owns": [
+    "src/export.py",
+    "tests/test_empty_month.py"
+   ],
+   "depends_on": [],
+   "assertions": [
+    "empty-month"
+   ]
+  },
+  {
+   "id": "importer",
+   "brief": "In src/importer.py, read_csv must return [] for a header-only file. Add tests/test_header_only.py.",
+   "owns": [
+    "src/importer.py",
+    "tests/test_header_only.py"
+   ],
+   "depends_on": [
+    "export"
+   ],
+   "assertions": [
+    "importer-header-only"
+   ]
+  }
+ ],
+ "protected": [
+  "tests/existing"
+ ],
+ "scratch": [],
+ "max_tries": 3,
+ "budget": {
+  "max_cost": 1000,
+  "max_tokens": 20000000
+ },
+ "limits": {
+  "max_cost": 1000,
+  "max_seconds": 14400
+ },
+ "gate": {
+  "timeout": 300,
+  "version": "meta-loop-1"
+ }
+}

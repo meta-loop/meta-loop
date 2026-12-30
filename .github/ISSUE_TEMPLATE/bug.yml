@@ -1,0 +1,14 @@
+name: A run went wrong
+description: It stopped, repeated itself, or delivered something wrong
+labels: [bug]
+body:
+  - type: textarea
+    attributes: {label: "What did you ask for, and what happened?"}
+    validations: {required: true}
+  - type: textarea
+    attributes:
+      label: The last message from meta-loop
+      description: Remove project names, paths, keys and codes first.
+      render: text
+  - type: input
+    attributes: {label: "System, and versions of the AI tools", placeholder: "macOS 26, claude 2.1, codex 0.179"}

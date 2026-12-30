@@ -1,0 +1,6 @@
+name: meta-loop
+version: 1.0.0
+description: "Hands the owner's /ml messages from Telegram to meta-loop, word for word, before any model sees them."
+author: meta-loop contributors
+provides_hooks:
+  - pre_gateway_dispatch

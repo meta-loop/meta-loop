@@ -1,0 +1,53 @@
+# Which CLI runs a task, and what counts as a reason to move to the next one.
+# Flags checked against vendor documentation. CLIs change:
+# run each command once by hand on Day 1 and compare with --help.
+schema: 2
+
+order: [claude, codex, antigravity, grok]        # add mlx once a local model really answers (see below)
+
+# Data rules beat availability. A project listed here never leaves its own order.
+projects:
+  project-d: {order: [mlx]}                    # private data stays on this machine
+
+providers:
+  claude:
+    # --setting-sources project keeps your personal plugins and hooks out of workers, and your login in.
+    # {checks} becomes one rule per check in the approved contract.
+    run: [claude, -p, --output-format, json, --setting-sources, project, --permission-mode, acceptEdits, --permission-prompts, none, --allowedTools, "Bash(git add *),Bash(git commit *),Bash(python3 -m pytest *),{checks}"]
+    prompt: stdin
+    env: [CLAUDE_CODE_OAUTH_TOKEN]
+    max_minutes: 45
+    expect_tokens: 400000
+  codex:
+    # Its sandbox may not write to .git; the harness commits for every worker, so that is fine.
+    # --ignore-user-config leaves personal plugins, hooks and MCP servers out, and your model choice too: add -m NAME to pin one.
+    run: [codex, exec, --json, --ignore-user-config, --ignore-rules, --sandbox, workspace-write, --cd, "{worktree}", "-"]
+    prompt: stdin
+    env: [CODEX_API_KEY]
+    max_minutes: 45
+    expect_tokens: 400000
+  antigravity:
+    run: [agy, --output-format, json, --mode, accept-edits, --sandbox, --print-timeout, 45m, -p, "{prompt}"]
+    prompt: arg
+    max_minutes: 46
+    expect_tokens: 300000
+  grok:
+    run: [grok, --no-auto-update, --output-format, json, --max-turns, "80", --cwd, "{worktree}", --permission-mode, acceptEdits, --allow, "Bash(git add *)", --allow, "Bash(git commit *)", --allow, "Bash(python3 -m pytest *)", --prompt-file, "{prompt_file}"]
+    prompt: file
+    env: [XAI_API_KEY]
+    max_minutes: 45
+    expect_tokens: 300000
+  mlx:
+    # mlx_lm.server only serves a model. This entry needs an agent CLI pointed at it:
+    # here Codex with a provider named "mlx" in ~/.codex/config.toml (base_url http://127.0.0.1:8080/v1).
+    run: [codex, exec, --json, --sandbox, workspace-write, --cd, "{worktree}", -c, "model_provider=\"mlx\"", "-"]
+    prompt: stdin
+    needs: mlx                                 # also takes the machine's one local-model slot
+    max_minutes: 90
+
+# First match wins. Matched only against the CLI's own error output of a failed run.
+failures:
+  - {kind: auth, match: "authentication[_ ](failed|required|error)|not logged in|please (run|log|sign).{0,20}(login|in)|invalid.{0,10}api key|\\b401\\b|oauth.{0,20}expired|billing_error|account_on_hold"}
+  - {kind: rate_limit, match: "rate.?limit|usage limit|session limit|quota|too many requests|\\b429\\b|resource.?exhausted"}
+  - {kind: context, match: "context (length|window|limit)|prompt is too long|maximum context|too many (input )?tokens"}
+  - {kind: outage, match: "overloaded|\\b5(00|02|03|04|29)\\b|server_error|service unavailable|connection (refused|reset|error)|network error|timed? ?out|econnrefused|enotfound"}

@@ -1,0 +1,28 @@
+# Your projects. No model writes here. Copy this file to ~/.meta-loop/projects.yaml and edit it there: that copy wins over this one,
+# and your ids and folders stay out of the repository.
+#
+# path: where programs are looked for. launchd and Telegram start meta-loop with almost no PATH.
+# material: where texts from you for an action go, one folder for each run (/ml ID material).
+# sink: file (~/.meta-loop/messages.log), or an argument list with {file} and {to}. For Hermes:
+#   sink: [~/.local/bin/hermes, send, --to, '{to}', --file, '{file}', --quiet]
+# telegram: the only account and the only group that /ml messages may come from, and the topic for a project without its own.
+#   merge: true allows merge from the phone, for every project. deploy never works from the phone.
+#   telegram: {user: '123456789', chat: '-1001234567890', topic: '1', merge: false}
+#
+# Each project:
+# repo, base: its folder and its main branch.
+# logins: folders only, never a secret. A project without logins cannot start a real run.
+# scratch: what a test run may leave behind.
+# install: one argument list that fetches the packages. It runs first in every fresh clone, as the check 00-install.
+# needs: host:port that the tests must reach, such as a test database. doctor looks whether it answers.
+# topic: the Telegram topic where its messages go, unless a run was started somewhere else.
+# auto_merge: true lets the yes to a plan cover the merge, if every check, GitHub and an uninvolved review pass. Off when missing.
+# merge_deploys: what goes live by itself after a merge, in plain words. meta-loop then always asks before a merge.
+# deploy: one argument list, off when missing. It runs in repo, with the merged commit in META_LOOP_COMMIT.
+# With another --repo, deploy, merge_deploys and install do not count.
+schema: 1
+path: [/opt/homebrew/bin, ~/.local/bin, /usr/local/bin, /usr/bin, /bin, /usr/sbin, /sbin]
+material: ~/.meta-loop/material
+sink: file
+projects:
+  my-app: {repo: ~/projects/my-app, base: main, install: [npm, ci], logins: {CLAUDE_CONFIG_DIR: ~/.claude, CODEX_HOME: ~/.codex}, scratch: [node_modules, dist]}

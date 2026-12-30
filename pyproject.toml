@@ -1,0 +1,25 @@
+[project]
+name = "meta-loop"
+version = "0.1.0"
+description = "Self-hosted harness that takes an idea from your phone to a reviewed, merged pull request with Claude Code, Codex, Grok and Gemini"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["ai-agents", "agent-harness", "agent-orchestration", "claude-code", "codex-cli", "gemini", "grok", "llm-council", "multi-agent", "autonomous-coding", "human-in-the-loop", "telegram"]
+requires-python = ">=3.12"
+dependencies = []
+
+[project.scripts]
+meta-loop = "meta_loop.cli:main"
+
+[dependency-groups]
+dev = ["pytest", "pytest-xdist", "pyyaml"]
+
+[build-system]
+requires = ["uv_build>=0.9"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-p no:cacheprovider"
+faulthandler_timeout = 120

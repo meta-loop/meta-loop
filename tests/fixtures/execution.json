@@ -1,0 +1,13 @@
+{
+ "goal": "An empty month exports a CSV with only the header row, and existing importers keep working.",
+ "checks": [
+  {"id": "empty-month", "behavior": "An empty month returns the header line and nothing else", "kind": "new", "cmd": ["python3", "-m", "pytest", "-q", "tests/test_empty_month.py"], "timeout_sec": 120},
+  {"id": "importer-header-only", "behavior": "The importer accepts a header-only file", "kind": "new", "cmd": ["python3", "-m", "pytest", "-q", "tests/test_header_only.py"], "timeout_sec": 120},
+  {"id": "existing-suite", "behavior": "Everything that worked before still works", "kind": "regression", "cmd": ["python3", "-m", "pytest", "-q", "tests/existing"], "timeout_sec": 300}
+ ],
+ "tasks": [
+  {"id": "export", "brief": "In src/export.py, write_csv must write the header even when rows is empty. Add tests/test_empty_month.py.", "owns": ["src/export.py", "tests/test_empty_month.py"], "depends_on": [], "checks": ["empty-month"]},
+  {"id": "importer", "brief": "In src/importer.py, read_csv must return [] for a header-only file. Add tests/test_header_only.py.", "owns": ["src/importer.py", "tests/test_header_only.py"], "depends_on": ["export"], "checks": ["importer-header-only"]}
+ ],
+ "protected": ["tests/existing"]
+}

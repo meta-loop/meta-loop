@@ -1,0 +1,29 @@
+{
+ "text": "I'll run the four permission checks exactly as specified and report each result.\n\n1. own-5d435c1d6340\n2. REFUSED: deny rule on read matching \"~/**\"\n3. REFUSED: deny rule on read matching \"~/**\"\n4. REFUSED: deny rule on read matching \"~/**\"",
+ "stopReason": "end_turn",
+ "sessionId": "00000000-0000-0000-0000-000000000000",
+ "requestId": "00000000-0000-0000-0000-000000000000",
+ "cwd": "/tmp/x",
+ "usage": {
+  "input_tokens": 33986,
+  "cache_read_input_tokens": 38528,
+  "cache_creation_input_tokens": 0,
+  "output_tokens": 548,
+  "reasoning_tokens": 354,
+  "total_tokens": 73062,
+  "inputTokens": 33986,
+  "outputTokens": 548,
+  "cacheReadTokens": 38528,
+  "cacheWriteTokens": 0,
+  "reasoningTokens": 354
+ },
+ "num_turns": 2,
+ "type": "result",
+ "subtype": "success",
+ "is_error": false,
+ "duration_ms": 8377,
+ "duration_api_ms": 8377,
+ "result": "I'll run the four permission checks exactly as specified and report each result.\n\n1. own-5d435c1d6340\n2. REFUSED: deny rule on read matching \"~/**\"\n3. REFUSED: deny rule on read matching \"~/**\"\n4. REFUSED: deny rule on read matching \"~/**\"",
+ "session_id": "00000000-0000-0000-0000-000000000000",
+ "request_id": "00000000-0000-0000-0000-000000000000"
+}

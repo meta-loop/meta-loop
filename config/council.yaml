@@ -1,0 +1,92 @@
+# Read-only model calls: chair, council, debate, review. Workers are configured in
+# ~/.harness/fallback_ladder.yaml, not here.
+#
+# claude, codex and grok have answered with these commands. agy (Gemini) is configured, but has been tried less.
+schema: 1
+
+# Every member may read its own copy of the repository and nothing else in the home folder: not ~/.harness with the
+# approver key, and not the run folder with the builders' names. Tested with a dummy file.
+# family: who made the model. Independence is counted in families, not in CLIs.
+# answer: where the reply text is. A dotted path into the JSON on stdout, or file for {out}.
+# set: switches for this program, as environment variables.
+# web: the same program with the internet, for looking things up. It starts in an empty folder, gets only the list of public questions,
+#   and must not be able to read a file. claude then has two tools, WebSearch and WebFetch.
+# args: replaces {model}. Without it the CLI uses its own standard model.
+# other_model: for a weaker review when every family has built something. Its args replace {model} instead.
+members:
+  claude:
+    family: anthropic
+    run: [claude, -p, "{model}", --output-format, json, --safe-mode, --restricted, --no-session-persistence, --permission-mode, dontAsk, --tools, "Read,Glob,Grep", --max-turns, "40"]
+    web: [claude, -p, "{model}", --output-format, json, --safe-mode, --restricted, --no-session-persistence, --permission-mode, dontAsk, --tools, "WebSearch,WebFetch", --allowedTools, "WebSearch,WebFetch", --max-turns, "60"]
+    prompt: stdin
+    answer: result
+    other_model: {name: sonnet, args: [--model, sonnet]}
+    max_minutes: 15
+    expect_tokens: 60000
+  codex:
+    family: openai
+    # --ignore-user-config drops the MCP servers of config.toml, but not the apps of the ChatGPT account: without --disable apps Codex
+    # could see Gmail, GitHub, Vercel and more, and web search was on.
+    run: [codex, exec, "{model}", --json, --ephemeral, --ignore-user-config, --ignore-rules, --skip-git-repo-check, --disable, apps, --disable, plugins, --disable, remote_plugin, --disable, tool_suggest, --disable, browser_use, --disable, browser_use_external, --disable, browser_use_full_cdp_access, --disable, in_app_browser, --disable, computer_use, --disable, image_generation, --disable, multi_agent, --disable, hooks, -c, 'web_search="disabled"', -c, 'default_permissions="council"', -c, 'permissions.council={filesystem={":minimal"="read", "~/.local/bin"="read", "~/.codex/packages"="read", ":workspace_roots"={"."="read"}}}', --cd, "{worktree}", -o, "{out}", "-"]
+    # Its shell stays, but the home folder is closed to it and the working folder is empty.
+    web: [codex, exec, "{model}", --json, --ephemeral, --ignore-user-config, --ignore-rules, --skip-git-repo-check, --disable, apps, --disable, plugins, --disable, remote_plugin, --disable, tool_suggest, --disable, browser_use, --disable, browser_use_external, --disable, browser_use_full_cdp_access, --disable, in_app_browser, --disable, computer_use, --disable, image_generation, --disable, multi_agent, --disable, hooks, -c, 'web_search="live"', -c, 'default_permissions="council"', -c, 'permissions.council={filesystem={":minimal"="read", "~/.local/bin"="read", "~/.codex/packages"="read", ":workspace_roots"={"."="read"}}}', --cd, "{worktree}", -o, "{out}", "-"]
+    prompt: stdin
+    answer: file
+    other_model: {name: gpt-6.3-astra, args: [-m, gpt-6.3-astra]}
+    max_minutes: 15
+    expect_tokens: 60000
+  grok:
+    family: xai
+    run: [grok, "{model}", --no-auto-update, --no-memory, --tools, "read_file,grep,list_dir", --deny, "MCPTool(*)", --deny, "Read(~/**)", --deny, "Grep(~/**)", --output-format, json, --max-turns, "40", --cwd, "{worktree}", --permission-mode, dontAsk, --prompt-file, "{prompt_file}"]
+    prompt: file
+    answer: text
+    other_model: {name: grok-4.6, args: [-m, grok-4.6]}
+    env: [XAI_API_KEY]
+    # --tools counts only its own tools. Connections to Notion, Vercel and so on come on top: MCPTool(*) forbids them all. In the
+    # first run Grok tried to ask Notion and gave up. The switches keep Claude's add-ons out of its head.
+    set: {GROK_CLAUDE_MCPS_ENABLED: 'false', GROK_CURSOR_MCPS_ENABLED: 'false', GROK_MANAGED_MCPS_ENABLED: 'false', GROK_MANAGED_MCP_GATEWAY_TOOLS_ENABLED: 'false', GROK_CLAUDE_SKILLS_ENABLED: 'false', GROK_CLAUDE_HOOKS_ENABLED: 'false'}
+    max_minutes: 15
+    expect_tokens: 60000
+  antigravity:
+    family: google
+    # Not --mode plan: it prepends its own /plan instruction and could break the output format.
+    run: [agy, "{model}", --output-format, json, --sandbox, --print-timeout, 15m, -p, "{prompt}"]
+    prompt: arg
+    answer: response
+    args: [--model, Gemini Helium (High)]       # named, because agy otherwise takes whatever model was used last
+    other_model: {name: Gemini Hydrogen (High), args: [--model, Gemini Hydrogen (High)]}
+    max_minutes: 16
+    expect_tokens: 60000
+
+# Which harness ladder rung belongs to which family. mlx runs through the codex CLI, but the model is local.
+builder_families: {claude: anthropic, codex: openai, grok: xai, antigravity: google, mlx: local}
+
+# Claude leads: it studies the project once, writes the fact sheet and the plan, and builds. The others answer from the sheet,
+# and one of them reviews. Grok reads the most for one answer, so it never leads and reviews late.
+chair: [claude, codex, antigravity]          # first one that works. A leader is never also a council member of the same run
+council: [codex, grok, antigravity, claude]  # everybody except the leader
+quorum: 2                                    # different families, the leader included
+search: [claude, codex]                      # who looks things up on the internet for a question. Each needs a web command above
+reviewers: [codex, antigravity, grok, claude]    # first a family that neither built nor planned, then other_model, then a fresh session
+
+# Ceilings, not forecasts. Tokens and requests are what counts; max_cost is set so high that it never stops a run.
+# budget.max_tokens is for building, thinking is for chair, council and review, max_requests is for all of it.
+# meta-loop checks them before every session: `harness work` does not check the budget of a run itself.
+# thinking counts new input and output only. A `standard` run with the real AIs took about 0.5 million, the review included,
+# so the limits are a good twice of that. A quarter more comes by itself up to four times, then the owner is asked.
+profiles:
+  quick:    {council: false, rounds: 0, max_requests: 15, budget: {max_cost: 1000, max_tokens: 5000000},  limits: {max_cost: 1000, max_seconds: 3600},  thinking: {max_calls: 6, max_tokens: 600000}}
+  # a question instead of a build: /ml ideas. Building is 0, because an action that the owner chooses becomes its own run
+  ideas:    {council: true,  rounds: 2, max_requests: 20, budget: {max_cost: 1000, max_tokens: 0},        limits: {max_cost: 1000, max_seconds: 3600},  thinking: {max_calls: 14, max_tokens: 1200000}}
+  standard: {council: true,  rounds: 2, max_requests: 40, budget: {max_cost: 1000, max_tokens: 20000000}, limits: {max_cost: 1000, max_seconds: 14400}, thinking: {max_calls: 14, max_tokens: 1200000}}
+  deep:     {council: true,  rounds: 2, max_requests: 80, budget: {max_cost: 1000, max_tokens: 50000000}, limits: {max_cost: 1000, max_seconds: 28800}, thinking: {max_calls: 20, max_tokens: 2000000}}
+
+  # several steps for one goal: /ml goal. The code approves these limits, "done means" and the paths, not every later step.
+  # A leader call after every step and one review for each make the thinking larger
+  goal:     {council: true,  rounds: 2, max_steps: 12, max_hours: 48, max_requests: 80, budget: {max_cost: 1000, max_tokens: 50000000}, limits: {max_cost: 1000, max_seconds: 14400}, thinking: {max_calls: 50, max_tokens: 4000000}}
+
+# When the owner does not answer. remind: hours until the one reminder. decide: hours after it until a harmless question of a goal
+# is settled as recommended; 0 is never. from, to: hours of the day in which this happens, so that nothing rings at night.
+unanswered: {remind: 3, decide: 5, from: 9, to: 22, build: 10}
+
+allowed_programs: [python3, uv, npm, pnpm, node, cargo, go, make, swift, xcodebuild]

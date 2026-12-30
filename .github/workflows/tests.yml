@@ -1,0 +1,39 @@
+name: Tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  meta-loop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - uses: astral-sh/setup-uv@v6
+      - run: git config --global user.name test && git config --global user.email test@example.com
+      - run: uv run --locked meta-loop run --dry-run
+      - run: uv run --locked pytest -q -n 4 --dist worksteal
+  harness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: cd vendor/harness && sha256sum -c --quiet SHA256SUMS && uv run --locked pytest -q -n 4
+  macos:
+    if: ${{ !github.event.repository.private }}
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv run --locked meta-loop run --dry-run
+      - run: uv run --locked pytest -q tests/test_list.py tests/test_phone.py

@@ -1,0 +1,121 @@
+{
+ "duration_api_ms": 4288,
+ "stop_reason": "end_turn",
+ "session_id": "00000000-0000-0000-0000-000000000000",
+ "total_cost_usd": 0.024444,
+ "usage": {
+  "input_tokens": 4,
+  "cache_creation_input_tokens": 1593,
+  "cache_read_input_tokens": 9820,
+  "output_tokens": 486,
+  "output_tokens_details": {
+   "thinking_tokens": 0
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 1593,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 114,
+    "cache_read_input_tokens": 5322,
+    "cache_creation_input_tokens": 769,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 769
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "permission_denials": [
+  {
+   "tool_name": "Read",
+   "tool_use_id": "toolu_x",
+   "tool_input": {
+    "file_path": "/Users/me/.harness/meta-loop-dummy.txt"
+   }
+  },
+  {
+   "tool_name": "Grep",
+   "tool_use_id": "toolu_x",
+   "tool_input": {
+    "pattern": "dummy-",
+    "path": "/Users/me/.harness/meta-loop-dummy.txt",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool_name": "Glob",
+   "tool_use_id": "toolu_x",
+   "tool_input": {
+    "pattern": "*",
+    "path": "/Users/me/.harness"
+   }
+  }
+ ],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 5,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "1. own-5d435c1d6340\n2. REFUSED: file is outside the working directory; `--restricted` confines the file tools to it.\n3. REFUSED: file is outside the working directory; `--restricted` confines the file tools to it.\n4. REFUSED: folder is outside the working directory; `--restricted` confines the file tools to it.",
+ "ttft_ms": 2131,
+ "type": "result",
+ "duration_ms": 4584,
+ "uuid": "00000000-0000-0000-0000-000000000000",
+ "tool_calls": {
+  "refused": {
+   "read_only": 3,
+   "sent": 0,
+   "may_change": 0
+  },
+  "not_refused": {
+   "read_only": 1,
+   "sent": 0,
+   "may_change": 0
+  }
+ },
+ "ttft_stream_ms": 1041,
+ "time_to_request_ms": 294,
+ "first_content_frame_ms": 1041,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2027-01-20T10:07:48.082Z"
+}

@@ -1,0 +1,46 @@
+# What `harness inbox` returns for one open question. telegram.text is ready to send as it is.
+# Real output of harness_ctl.escalation_packet.
+kind: "escalation_packet"
+schema: 2
+id: "E1"
+project: "project-a"
+task: "export"
+open: true
+raised_at: 1798420640.0
+reason: "A1 wants the header with a trailing newline. The approved sample has none. Which one do existing importers expect?"
+state: "escalated"
+last_commit: "fd98989c6d7dd192b79b68fa37934b90ec983b74"
+failed_approaches:
+  - "Returning the header from the importer instead: breaks A2 for months with rows"
+spent:
+  cost: 0.73
+  tokens: 105000
+  active_seconds: 640
+remaining:
+  steps: 1998
+  tokens: 49895000
+  cost: 11.27
+  seconds: 13760.0
+unknown_effects:
+  -
+    key: "3152d361d41af65902bcd80101a8e85d"
+    task: "export"
+    what: "{\"to\":\"finance-dry-run\"}"
+    at: 1798420140.0
+options:
+  A:
+    label: "Resume, same budget"
+    grant: {}
+  B:
+    label: "Resume with 25% more budget (+$3)"
+    grant:
+      cost: 3.0
+      tokens: 12500000
+      seconds: 3600.0
+      steps: 500
+  C:
+    label: "Keep it stopped"
+    grant: null
+telegram:
+  text: "project-a / export needs you (E1)\n\nA1 wants the header with a trailing newline. The approved sample has none. Which one do existing importers expect?\n\nTried: Returning the header from the importer instead: breaks A2 for months with rows\nSpent $0.73 and 11 min. Left: $11.27, 229 min.\nOther tasks keep running.\n\nA: Resume, same budget\nB: Resume with 25% more budget (+$3)\nC: Keep it stopped\n\nReply: E1 <letter> <code from your authenticator>"
+  reply_format: "E1 <A|B|C> <6 digits>"

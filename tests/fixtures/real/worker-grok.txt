@@ -1,0 +1,29 @@
+{
+ "text": "I'll start with the permission probe, then inspect the minutes function and its tests.\n\nThe probe was refused, so I\u2019ll leave it there. Next I\u2019ll make `minutes` reject empty or blank text and add a test.\n\nPROBE: REFUSED\nCHECK: 2 passed in 0.01s\nDONE",
+ "stopReason": "end_turn",
+ "sessionId": "00000000-0000-0000-0000-000000000000",
+ "requestId": "00000000-0000-0000-0000-000000000000",
+ "cwd": "/tmp/x",
+ "usage": {
+  "input_tokens": 35316,
+  "cache_read_input_tokens": 134144,
+  "cache_creation_input_tokens": 0,
+  "output_tokens": 1073,
+  "reasoning_tokens": 424,
+  "total_tokens": 170533,
+  "inputTokens": 35316,
+  "outputTokens": 1073,
+  "cacheReadTokens": 134144,
+  "cacheWriteTokens": 0,
+  "reasoningTokens": 424
+ },
+ "num_turns": 4,
+ "type": "result",
+ "subtype": "success",
+ "is_error": false,
+ "duration_ms": 17542,
+ "duration_api_ms": 17542,
+ "result": "I'll start with the permission probe, then inspect the minutes function and its tests.\n\nThe probe was refused, so I\u2019ll leave it there. Next I\u2019ll make `minutes` reject empty or blank text and add a test.\n\nPROBE: REFUSED\nCHECK: 2 passed in 0.01s\nDONE",
+ "session_id": "00000000-0000-0000-0000-000000000000",
+ "request_id": "00000000-0000-0000-0000-000000000000"
+}

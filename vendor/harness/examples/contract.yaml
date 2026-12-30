@@ -1,0 +1,29 @@
+# The definition of done for one run. `harness init` freezes it; a changed contract is a new run.
+schema: 2
+project: project-a
+goal: An empty month exports a CSV with only the header row, and existing importers keep working.
+main: integration                       # must not be checked out anywhere
+spec: "Write the header before the first row, whatever the rows are. Change no public function."   # optional: the approved design, sent to every worker
+
+assertions:                             # every one needs a command that exits 0 only when it is true
+  - id: A1
+    behavior: An empty month returns the header line and nothing else
+    cmd: [python3, -m, pytest, -q, tests/test_empty_month.py]
+  - id: A2
+    behavior: A month with rows is byte-identical to the approved sample
+    cmd: [python3, -m, pytest, -q, tests/test_populated_month.py]
+  - id: A3
+    behavior: The importer reads both files
+    cmd: [python3, -m, pytest, -q, tests/test_importer.py]
+invariants: [A2]                        # checked on every landing, whoever lands
+
+tasks:
+  - {id: export, brief: "write_csv in export.py returns early when rows is empty. Remove that.", owns: [src/billing/export.py, tests/test_empty_month.py], assertions: [A1, A2], priority: 2}
+  - {id: importer, owns: [src/importer, tests/test_importer.py], assertions: [A3], depends_on: [export]}
+
+protected: [tests/test_populated_month.py, tests/samples]    # no worker may touch these
+scratch: []                             # folders a gate may leave behind, e.g. node_modules
+max_tries: 3
+budget: {max_cost: 25, max_tokens: 20000000}                 # whole run, all tasks and providers
+limits: {max_cost: 12, max_seconds: 14400}                   # one task
+gate: {timeout: 900, version: suite-1}

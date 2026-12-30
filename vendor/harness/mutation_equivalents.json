@@ -1,0 +1,38 @@
+[
+ {
+  "key": [
+   "harness_core.py",
+   "file_lock",
+   "boundary",
+   "time.monotonic() < give_up"
+  ],
+  "why": "Differs only if two readings of a nanosecond clock are identical; the effect is one extra 20 ms wait."
+ },
+ {
+  "key": [
+   "harness_core.py",
+   "_tail",
+   "clause",
+   "b'\\n' in body"
+  ],
+  "why": "Speed only. Without it the log tail is found by reading the whole file; the answer is the same."
+ },
+ {
+  "key": [
+   "harness_ctl.py",
+   "gated",
+   "boundary",
+   "time.monotonic() >= give_up"
+  ],
+  "why": "Differs only if two clock readings are identical; the effect is one extra wait of two seconds."
+ },
+ {
+  "key": [
+   "harness_ctl.py",
+   "run_cli",
+   "boundary",
+   "time.monotonic() >= deadline"
+  ],
+  "why": "Differs only if a clock reading equals the deadline to the nanosecond; the effect is one extra 50 ms wait."
+ }
+]
